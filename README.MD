@@ -33,6 +33,8 @@ BingeO uses a content-based filtering approach.
 4. Cosine similarity compares the selected movie with other movies.
 5. The five most similar movies are displayed as recommendations.
 
+https://bingeo-1.onrender.com/
+
 ## 📂 Project Structure
 
 ```text
