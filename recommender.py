@@ -14,29 +14,51 @@ movies["content"] = movies["genres"] + " " + movies["tags"]
 
 vectorizer = TfidfVectorizer(stop_words="english")
 tfidf_matrix = vectorizer.fit_transform(movies["content"])
+
+
 def recommend(movie_title):
-    matches = movies[movies["title"].str.lower() == movie_title.lower()]
+
+    matches = movies[
+        movies["title"].str.contains(
+            movie_title,
+            case=False,
+            na=False,
+            regex=False
+        )
+    ]
+
     if matches.empty:
         return None
+
     movie_index = matches.index[0]
+
     similarity_scores = cosine_similarity(
-        tfidf_matrix[movie_index], tfidf_matrix)[0]
+        tfidf_matrix[movie_index],
+        tfidf_matrix
+    )[0]
 
     similar_movies = list(enumerate(similarity_scores))
+
     similar_movies = sorted(
         similar_movies,
         key=lambda x: x[1],
         reverse=True
     )
+
     recommendations = []
+
     for index, score in similar_movies:
+
         if index == movie_index:
             continue
+
         recommendations.append({
             "title": movies.iloc[index]["title"],
             "genres": movies.iloc[index]["genres"],
             "similarity": round(float(score) * 100, 1)
         })
+
         if len(recommendations) == 5:
             break
+
     return recommendations
